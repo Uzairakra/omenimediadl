@@ -32,16 +32,27 @@ export function detectPlatformFromUrl(inputUrl: string): DetectedPlatform {
   const t = inputUrl.trim();
   if (!t) return null;
 
-  if (/^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/i.test(t))
+  // YouTube (Handles youtube.com, youtu.be, m.youtube.com, etc.)
+  if (/^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\/.+$/i.test(t))
     return { platform: "youtube", label: "YouTube", lightBadge: "bg-red-50 border-red-200 text-red-600", darkBadge: "dark:bg-red-500/10 dark:border-red-500/30 dark:text-red-400", icon: YoutubeIcon };
-  if (/^(https?:\/\/)?(open\.)?spotify\.com\/.+$/i.test(t))
+
+  // Spotify (Handles open.spotify.com and spotify.link short links)
+  if (/^(https?:\/\/)?(www\.|open\.)?spotify\.com\/.+$/i.test(t) || /^(https?:\/\/)?spotify\.link\/.+$/i.test(t))
     return { platform: "spotify", label: "Spotify", lightBadge: "bg-emerald-50 border-emerald-200 text-emerald-700", darkBadge: "dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400", icon: SpotifyIcon };
-  if (/^(https?:\/\/)?(www\.)?instagram\.com\/.+$/i.test(t))
+
+  // Instagram (Handles instagram.com and m.instagram.com)
+  if (/^(https?:\/\/)?(www\.|m\.)?instagram\.com\/.+$/i.test(t))
     return { platform: "instagram", label: "Instagram", lightBadge: "bg-pink-50 border-pink-200 text-pink-600", darkBadge: "dark:bg-pink-500/10 dark:border-pink-500/30 dark:text-pink-400", icon: InstagramIcon };
-  if (/^(https?:\/\/)?(www\.)?(tiktok\.com|vm\.tiktok\.com)\/.+$/i.test(t))
+
+  // TikTok (Handles tiktok.com, vm.tiktok.com, vt.tiktok.com, and mobile links)
+  if (/^(https?:\/\/)?(www\.|m\.)?(tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com)\/.+$/i.test(t))
     return { platform: "tiktok", label: "TikTok", lightBadge: "bg-cyan-50 border-cyan-200 text-cyan-700", darkBadge: "dark:bg-cyan-500/10 dark:border-cyan-500/30 dark:text-cyan-400", icon: TikTokIcon };
-  if (/^(https?:\/\/)?(www\.)?(pinterest\.com|pin\.it)\/.+$/i.test(t))
+
+  // Pinterest (Handles pinterest regional extensions and pin.it)
+  if (/^(https?:\/\/)?(www\.)?(pinterest\.[a-z.]+|pin\.it)\/.+$/i.test(t))
     return { platform: "pinterest", label: "Pinterest", lightBadge: "bg-rose-50 border-rose-200 text-rose-600", darkBadge: "dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-400", icon: PinterestIcon };
+
+  // SoundCloud (Handles soundcloud.com and snd.sc)
   if (/^(https?:\/\/)?(www\.)?(soundcloud\.com|snd\.sc)\/.+$/i.test(t))
     return { platform: "soundcloud", label: "SoundCloud", lightBadge: "bg-orange-50 border-orange-200 text-orange-600", darkBadge: "dark:bg-orange-500/10 dark:border-orange-500/30 dark:text-orange-400", icon: SoundCloudIcon };
 
