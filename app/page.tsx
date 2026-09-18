@@ -1,69 +1,141 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState } from "react";
+import Navbar from "@/components/Navbar";
+import HeroSection from "@/components/HeroSection";
+import UrlInputBox from "@/components/UrlInputBox";
+import MediaSkeleton from "@/components/MediaSkeleton";
+import MediaResultCard from "@/components/MediaResultCard";
+import ErrorMessage from "@/components/ErrorMessage";
+import FeaturesGuide from "@/components/FeaturesGuide";
+import Footer from "@/components/Footer";
+import { UnifiedResponse } from "@/types/media";
+
+const API_ENDPOINT = "https://all-in-one-media-downloader-zariiwebdev.vercel.app/api/download";
 
 export default function Home() {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<UnifiedResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFetchMedia = async (targetUrl?: string) => {
+    const linkToFetch = (targetUrl || url).trim();
+
+    if (!linkToFetch) {
+      setError("Please paste a valid video, reel, or audio URL to download.");
+      return;
+    }
+
+    setError(null);
+    setResult(null);
+    setLoading(true);
+
+    try {
+      const response = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url: linkToFetch }),
+      });
+
+      // Handle HTTP 429 Too Many Requests
+      if (response.status === 429) {
+        throw new Error(
+          "Rate limit exceeded! Please wait 20-30 seconds before sending another request."
+        );
+      }
+
+      const data: UnifiedResponse = await response.json();
+
+      if (!response.ok || data.success === false) {
+        throw new Error(
+          data.message || data.error || "Failed to extract media. Please check your link and try again."
+        );
+      }
+
+      // Check if media options exist
+      if (!data.medias || data.medias.length === 0) {
+        throw new Error("No downloadable streams or files found for this URL.");
+      }
+
+      setResult(data);
+    } catch (err: any) {
+      console.error("Download fetch error:", err);
+      setError(
+        err.message || "An unexpected error occurred while processing the link."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleFetchMedia();
+  };
+
+  const handleSelectExample = (sampleUrl: string) => {
+    setUrl(sampleUrl);
+    handleFetchMedia(sampleUrl);
+  };
+
+  const handleReset = () => {
+    setResult(null);
+    setError(null);
+    setUrl("");
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="relative min-h-screen flex flex-col justify-between overflow-x-hidden bg-background text-foreground grid-bg-overlay transition-colors duration-300">
+      {/* Dynamic Ambient Neon Glowing Blobs */}
+      <div className="glow-blob-indigo top-[5%] left-[5%] sm:left-[10%] w-[350px] sm:w-[550px] h-[300px] sm:h-[400px] opacity-70" />
+      <div className="glow-blob-purple top-[25%] right-[5%] w-[320px] sm:w-[500px] h-[320px] sm:h-[450px] opacity-60" />
+      <div className="glow-blob-emerald bottom-[15%] left-[10%] sm:left-[20%] w-[350px] sm:w-[500px] h-[280px] sm:h-[350px] opacity-50" />
+
+      <div className="relative z-10 flex flex-col flex-1">
+        {/* 1. Navbar */}
+        <Navbar />
+
+        {/* 2. Hero Section */}
+        <HeroSection onSelectPlatformExample={handleSelectExample} />
+
+        {/* 3. URL Input Box */}
+        <div className="mt-2 mb-4">
+          <UrlInputBox
+            url={url}
+            setUrl={setUrl}
+            loading={loading}
+            onSubmit={handleSubmit}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        {/* 4. Error Message (If any) */}
+        {error && (
+          <ErrorMessage
+            message={error}
+            onDismiss={() => setError(null)}
+            onRetry={() => handleFetchMedia()}
+          />
+        )}
+
+        {/* 5. Skeleton Loader (While Loading) */}
+        {loading && <MediaSkeleton />}
+
+        {/* 6. Media Result Card (When Data Arrives) */}
+        {result && !loading && (
+          <MediaResultCard data={result} onReset={handleReset} />
+        )}
+
+        {/* 7. Features & Guide Section */}
+        <FeaturesGuide />
+      </div>
+
+      {/* 8. Footer */}
+      <div className="relative z-10">
+        <Footer />
+      </div>
+    </main>
   );
 }
